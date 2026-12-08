@@ -20,7 +20,9 @@
       "@prisma/client",
       "@prisma/engines",
       "esbuild",
-      "prisma"
+      "prisma",
+      "sharp",
+      "unrs-resolver"
     ]
   },
   "dependencies": {
