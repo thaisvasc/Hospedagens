@@ -41,6 +41,35 @@ const KIT_2_PHOTOS = [
   { url: "/photos/kit-2/10.webp", alt: "Área externa" },
 ];
 
+const GUARUJA_PHOTOS = [
+  { url: "/photos/guaruja/01.webp", alt: "Sala integrada à varanda envidraçada" },
+  { url: "/photos/guaruja/02.webp", alt: "Sala de estar" },
+  { url: "/photos/guaruja/03.webp", alt: "Sala de estar" },
+  { url: "/photos/guaruja/04.webp", alt: "Sala de estar" },
+  { url: "/photos/guaruja/05.webp", alt: "Vista da varanda" },
+  { url: "/photos/guaruja/06.webp", alt: "Varanda" },
+  { url: "/photos/guaruja/07.webp", alt: "Varanda" },
+  { url: "/photos/guaruja/08.webp", alt: "Varanda" },
+  { url: "/photos/guaruja/09.webp", alt: "Varanda" },
+  { url: "/photos/guaruja/10.webp", alt: "Churrasqueira na varanda" },
+  { url: "/photos/guaruja/11.webp", alt: "Cozinha" },
+  { url: "/photos/guaruja/12.webp", alt: "Cozinha" },
+  { url: "/photos/guaruja/13.webp", alt: "Cozinha" },
+  { url: "/photos/guaruja/14.webp", alt: "Cozinha" },
+  { url: "/photos/guaruja/15.webp", alt: "Suíte" },
+  { url: "/photos/guaruja/16.webp", alt: "Suíte" },
+  { url: "/photos/guaruja/17.webp", alt: "Banheiro da suíte" },
+  { url: "/photos/guaruja/18.webp", alt: "Banheiro da suíte" },
+  { url: "/photos/guaruja/19.webp", alt: "Quarto 1" },
+  { url: "/photos/guaruja/20.webp", alt: "Quarto 1" },
+  { url: "/photos/guaruja/21.webp", alt: "Quarto 1" },
+  { url: "/photos/guaruja/22.webp", alt: "Quarto 2" },
+  { url: "/photos/guaruja/23.webp", alt: "Quarto 2" },
+  { url: "/photos/guaruja/24.webp", alt: "Banheiro social" },
+  { url: "/photos/guaruja/25.webp", alt: "Lavanderia" },
+  { url: "/photos/guaruja/26.webp", alt: "Entrada" },
+];
+
 async function main() {
   const passwordHash = await bcrypt.hash(
     process.env.ADMIN_PASSWORD || "changeme123",
@@ -191,7 +220,7 @@ async function main() {
         amenities: [],
         rules: [],
       },
-      photos: [] as { url: string; alt: string }[],
+      photos: GUARUJA_PHOTOS,
     },
   ];
 
