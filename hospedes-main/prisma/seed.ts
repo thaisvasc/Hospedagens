@@ -123,7 +123,7 @@ async function main() {
         "Cidade do interior de São Paulo, tranquila e bem estruturada, ótima para quem viaja a trabalho, visita família ou quer um fim de semana sem pressa.",
       heroImage: "/photos/kit-1/01.webp",
       attractions: [],
-      gallery: [],
+      gallery: ["/photos/cidades/indaiatuba-fachada-villa341.webp"],
     },
   });
 
@@ -136,7 +136,7 @@ async function main() {
       // RASCUNHO — edite em Admin > Cidades
       description:
         "Praias no litoral paulista, a poucos minutos da areia. Ideal para temporadas de descanso em família ou com amigos.",
-      heroImage: null,
+      heroImage: "/photos/cidades/guaruja-praia-enseada.webp",
       attractions: [],
       gallery: [],
     },
