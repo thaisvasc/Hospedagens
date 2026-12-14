@@ -30,7 +30,7 @@ export function LogoField({ name = "logoUrl", defaultValue = "" }: Props) {
             src={url || DEFAULT_LOGO_URL}
             alt="Prévia do logo"
             width={900}
-            height={640}
+            height={634}
             className="h-14 w-auto"
           />
         </div>

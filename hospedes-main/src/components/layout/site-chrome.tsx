@@ -26,7 +26,7 @@ export async function SiteHeader() {
             src={settings.logoUrl || DEFAULT_LOGO_URL}
             alt={settings.siteName}
             width={900}
-            height={640}
+            height={634}
             priority
             className="h-14 w-auto"
           />
