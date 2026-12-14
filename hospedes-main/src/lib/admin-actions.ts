@@ -13,6 +13,7 @@ import {
   siteSettingsSchema,
 } from "@/lib/validations";
 import { parseDateOnly, toExclusiveEnd } from "@/lib/availability";
+import { cleanGuide, guideSchema } from "@/lib/guide";
 import type { ReservationStatus } from "@prisma/client";
 
 async function requireAuth() {
@@ -42,6 +43,21 @@ function parseCityFormData(formData: FormData) {
   };
 }
 
+/** Lê o campo oculto "guide" (JSON) do formulário de cidade. */
+function parseGuideFormData(formData: FormData) {
+  const raw = formData.get("guide");
+  if (raw === null) return undefined;
+  let json: unknown;
+  try {
+    json = JSON.parse(raw.toString());
+  } catch {
+    throw new Error("Dados do guia inválidos");
+  }
+  const parsed = guideSchema.safeParse(json);
+  if (!parsed.success) throw new Error("Dados do guia inválidos");
+  return cleanGuide(parsed.data);
+}
+
 function revalidateCityPaths() {
   revalidatePath("/admin/cidades");
   revalidatePath("/admin/conteudo");
@@ -49,6 +65,9 @@ function revalidateCityPaths() {
   revalidatePath("/");
   revalidatePath("/acomodacoes");
   revalidatePath("/cidades");
+  revalidatePath("/cidades/[slug]", "page");
+  revalidatePath("/guia");
+  revalidatePath("/guia/[slug]", "page");
 }
 
 export async function createCityQuick(name: string) {
@@ -81,8 +100,10 @@ export async function createCity(formData: FormData) {
   const existing = await prisma.city.findUnique({ where: { slug } });
   if (existing) throw new Error("Já existe uma cidade com esse nome");
 
+  const guide = parseGuideFormData(formData);
+
   const created = await prisma.city.create({
-    data: { ...parsed.data, slug },
+    data: { ...parsed.data, slug, ...(guide ? { guide } : {}) },
   });
 
   revalidateCityPaths();
@@ -302,9 +323,11 @@ export async function updateCity(id: string, formData: FormData) {
   });
   if (slugTaken) throw new Error("Já existe outra cidade com esse nome");
 
+  const guide = parseGuideFormData(formData);
+
   await prisma.city.update({
     where: { id },
-    data: { ...parsed.data, slug },
+    data: { ...parsed.data, slug, ...(guide ? { guide } : {}) },
   });
 
   revalidateCityPaths();

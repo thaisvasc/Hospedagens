@@ -8,6 +8,7 @@ const navLinks = [
   { href: "/", label: "Início" },
   { href: "/acomodacoes", label: "Acomodações" },
   { href: "/reserva", label: "Minha reserva" },
+  { href: "/guia", label: "Guia do hóspede" },
   { href: "/sobre", label: "Sobre" },
   { href: "/contato", label: "Contato" },
 ];

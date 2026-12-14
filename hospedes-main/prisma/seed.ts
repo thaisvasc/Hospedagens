@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
+import { INDAIATUBA_GUIDE } from "./guide-indaiatuba";
 
 const prisma = new PrismaClient();
 
@@ -124,8 +125,18 @@ async function main() {
       heroImage: "/photos/kit-1/01.webp",
       attractions: [],
       gallery: ["/photos/cidades/indaiatuba-fachada-villa341.webp"],
+      guide: INDAIATUBA_GUIDE,
     },
   });
+
+  // Preenche o guia só se ainda estiver vazio (não sobrescreve edições do admin).
+  const indaiatubaGuide = indaiatuba.guide as Record<string, unknown> | null;
+  if (!indaiatubaGuide || Object.keys(indaiatubaGuide).length === 0) {
+    await prisma.city.update({
+      where: { id: indaiatuba.id },
+      data: { guide: INDAIATUBA_GUIDE },
+    });
+  }
 
   const guaruja = await prisma.city.upsert({
     where: { slug: "guaruja" },
