@@ -10,7 +10,9 @@ import { Button } from "@/components/ui/button";
 import { TagCombobox } from "@/components/ui/tag-combobox";
 import { HeroImageField } from "@/components/admin/hero-image-field";
 import { CityGalleryManager } from "@/components/admin/city-gallery-manager";
-import { MapPin, Sparkles, Images } from "lucide-react";
+import { GuideEditor } from "@/components/admin/guide-editor";
+import { parseGuide } from "@/lib/guide";
+import { BookOpen, MapPin, Sparkles, Images } from "lucide-react";
 
 const ATTRACTION_SUGGESTIONS = [
   "Centro histórico",
@@ -122,6 +124,32 @@ export function CityForm({ city, action }: Props) {
           defaultValue={(city?.attractions as string[]) || []}
           placeholder="Buscar ou adicionar atração..."
         />
+      </section>
+
+      <section className="rounded-xl border border-stone-200 bg-white p-6">
+        <div className="mb-2 flex items-center gap-2">
+          <BookOpen className="h-5 w-5 text-brand-700" />
+          <h2 className="text-lg font-semibold">Guia do hóspede</h2>
+        </div>
+        <p className="mb-6 text-sm text-stone-500">
+          Check-in, regras, Wi-Fi e recomendações para quem está hospedado. Seções vazias não
+          aparecem no site.
+          {city && (
+            <>
+              {" "}
+              Página:{" "}
+              <a
+                href={`/guia/${city.slug}`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-brand-700 underline"
+              >
+                /guia/{city.slug}
+              </a>
+            </>
+          )}
+        </p>
+        <GuideEditor defaultValue={parseGuide(city?.guide)} />
       </section>
 
       <div className="flex gap-3">

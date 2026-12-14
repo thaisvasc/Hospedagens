@@ -32,6 +32,7 @@ model City {
   heroImage   String?
   attractions Json            @default("[]")
   gallery     Json            @default("[]")
+  guide       Json            @default("{}")
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
   accommodations Accommodation[]
