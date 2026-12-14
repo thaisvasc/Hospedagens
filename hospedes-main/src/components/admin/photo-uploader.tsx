@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 type Props = {
   onUploaded: (url: string) => void;
   disabled?: boolean;
+  /** false = aceita só uma imagem por vez (ex.: logo). */
+  multiple?: boolean;
 };
 
 const MAX_SIDE = 1600;
@@ -34,7 +36,7 @@ async function shrinkImage(file: File): Promise<File> {
   }
 }
 
-export function PhotoUploader({ onUploaded, disabled = false }: Props) {
+export function PhotoUploader({ onUploaded, disabled = false, multiple = true }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -56,7 +58,8 @@ export function PhotoUploader({ onUploaded, disabled = false }: Props) {
   }
 
   async function handleFiles(fileList: FileList | File[]) {
-    const files = Array.from(fileList).filter((file) => file.type.startsWith("image/"));
+    const images = Array.from(fileList).filter((file) => file.type.startsWith("image/"));
+    const files = multiple ? images : images.slice(0, 1);
 
     if (files.length === 0) {
       setError("Selecione apenas arquivos de imagem.");
@@ -135,9 +138,13 @@ export function PhotoUploader({ onUploaded, disabled = false }: Props) {
               )}
             </div>
             <p className="mt-3 text-sm font-medium text-stone-700">
-              {dragging ? "Solte as imagens aqui" : "Arraste imagens ou clique para selecionar"}
+              {dragging
+                ? multiple ? "Solte as imagens aqui" : "Solte a imagem aqui"
+                : multiple
+                  ? "Arraste imagens ou clique para selecionar"
+                  : "Arraste uma imagem ou clique para selecionar"}
             </p>
-            <p className="mt-1 text-xs text-stone-500">PNG, JPG ou WEBP · várias de uma vez</p>
+            <p className="mt-1 text-xs text-stone-500">PNG, JPG ou WEBP{multiple ? " · várias de uma vez" : ""}</p>
           </>
         )}
 
@@ -145,7 +152,7 @@ export function PhotoUploader({ onUploaded, disabled = false }: Props) {
           ref={inputRef}
           type="file"
           accept="image/*"
-          multiple
+          multiple={multiple}
           className="hidden"
           disabled={disabled || loading}
           onChange={(e) => {

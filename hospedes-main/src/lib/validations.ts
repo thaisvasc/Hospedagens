@@ -62,6 +62,7 @@ export const citySchema = z.object({
 
 export const siteSettingsSchema = z.object({
   siteName: z.string().min(2),
+  logoUrl: z.string().trim().nullable(),
   homeHeroTitle: z.string().min(2),
   homeHeroSubtitle: z.string().min(2),
   aboutTitle: z.string().min(2),

@@ -258,6 +258,8 @@ export async function updateSiteSettings(formData: FormData) {
 
   const raw = {
     siteName: formData.get("siteName"),
+    // Vazio volta para o logo padrão (public/brand/logo.png)
+    logoUrl: String(formData.get("logoUrl") ?? "").trim() || null,
     homeHeroTitle: formData.get("homeHeroTitle"),
     homeHeroSubtitle: formData.get("homeHeroSubtitle"),
     aboutTitle: formData.get("aboutTitle"),

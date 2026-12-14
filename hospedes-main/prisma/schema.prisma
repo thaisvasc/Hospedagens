@@ -134,6 +134,8 @@ model Review {
 model SiteSettings {
   id              String   @id @default("default")
   siteName        String   @default("Villa 341")
+  /// Logo do cabeçalho. Vazio = usa public/brand/logo.png
+  logoUrl         String?
   homeHeroTitle   String   @default("Sua estadia perfeita")
   homeHeroSubtitle String  @default("Kitnets e apartamento para sua temporada")
   homeHeroImages  Json     @default("[]")

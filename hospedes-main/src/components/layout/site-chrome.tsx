@@ -3,6 +3,7 @@ import Image from "next/image";
 import { getSiteSettings } from "@/lib/notifications";
 import { resolveWhatsAppPhone } from "@/lib/whatsapp";
 import { WhatsAppFloatingButton } from "./whatsapp-button";
+import { DEFAULT_LOGO_URL } from "@/lib/brand";
 
 const navLinks = [
   { href: "/", label: "Início" },
@@ -20,11 +21,12 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
         <Link href="/" className="flex items-center" aria-label={settings.siteName}>
+          {/* O logo vem do painel (Admin > Conteúdo). Sem logo lá, usa o arquivo padrão. */}
           <Image
-            src="/brand/logo.png"
+            src={settings.logoUrl || DEFAULT_LOGO_URL}
             alt={settings.siteName}
             width={900}
-            height={640}
+            height={634}
             priority
             className="h-14 w-auto"
           />

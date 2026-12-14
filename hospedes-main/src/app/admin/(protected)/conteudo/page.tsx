@@ -6,6 +6,7 @@ import {
   deleteReview,
 } from "@/lib/admin-actions";
 import { ContactSettingsFields } from "@/components/admin/contact-settings-fields";
+import { LogoField } from "@/components/admin/logo-field";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,6 +28,9 @@ export default async function AdminContentPage() {
       <section className="rounded-xl border border-stone-200 bg-white p-6">
         <h2 className="text-lg font-semibold">Configurações gerais</h2>
         <form action={updateSiteSettings} className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="md:col-span-2">
+            <LogoField defaultValue={settings.logoUrl} />
+          </div>
           <div>
             <Label htmlFor="siteName">Nome do site</Label>
             <Input id="siteName" name="siteName" defaultValue={settings.siteName} required />
