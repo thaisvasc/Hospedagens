@@ -43,6 +43,12 @@ pnpm dev
 - URL: `/admin/login`
 - Default credentials (from seed): `admin@example.com` / `changeme123`
 
+## Trocar o logo
+
+Pelo painel: **Admin > Conteúdo > Logo do site**. Envie a imagem, confira a prévia e clique em **Salvar configurações**. O botão "Voltar ao logo padrão" desfaz.
+
+Pelo código (logo padrão): substitua `public/brand/logo.png` mantendo o mesmo nome. O ícone da aba do navegador é `src/app/icon.png`.
+
 ## Deploy na Vercel
 
 1. Suba o projeto para um repositório no GitHub e importe-o na Vercel.
