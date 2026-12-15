@@ -59,7 +59,7 @@ Pelo código (logo padrão): substitua `public/brand/logo.png` mantendo o mesmo 
    `ADMIN_PASSWORD` e `ADMIN_NAME` (use credenciais reais, não as do exemplo).
 5. Rode uma vez, apontando para o banco de produção: `pnpm prisma migrate deploy && pnpm db:seed`.
    Depois disso, cada deploy de produção aplica sozinho as migrações novas
-   (script `vercel-build`, em `scripts/vercel-build.sh`).
+   (script `vercel-build`, em `scripts/vercel-build.sh`, que usa a conexão direta do Neon, sem o pooler).
 6. Em *Settings > Domains*, adicione `villa341.grupo-vasconcelos.com` e crie o registro CNAME
    indicado pela Vercel no painel de DNS do domínio.
 
