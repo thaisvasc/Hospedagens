@@ -3,6 +3,7 @@ import Image from "next/image";
 import { getSiteSettings } from "@/lib/notifications";
 import { resolveWhatsAppPhone } from "@/lib/whatsapp";
 import { WhatsAppFloatingButton } from "./whatsapp-button";
+import { MobileMenu } from "./mobile-menu";
 import { DEFAULT_LOGO_URL } from "@/lib/brand";
 
 const navLinks = [
@@ -19,7 +20,7 @@ export async function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+      <div className="relative mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
         <Link href="/" className="flex items-center" aria-label={settings.siteName}>
           {/* O logo vem do painel (Admin > Conteúdo). Sem logo lá, usa o arquivo padrão. */}
           <Image
@@ -48,6 +49,7 @@ export async function SiteHeader() {
             Reservar
           </Link>
         </nav>
+        <MobileMenu links={navLinks} />
       </div>
     </header>
   );
