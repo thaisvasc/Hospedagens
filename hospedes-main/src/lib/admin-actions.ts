@@ -196,17 +196,56 @@ export async function deleteAccommodation(id: string) {
 
 export async function addAccommodationPhoto(accommodationId: string, url: string, alt?: string) {
   await requireAuth();
-  const count = await prisma.accommodationPhoto.count({ where: { accommodationId } });
-  await prisma.accommodationPhoto.create({
-    data: { accommodationId, url, alt, sortOrder: count },
+  const last = await prisma.accommodationPhoto.aggregate({
+    where: { accommodationId },
+    _max: { sortOrder: true },
   });
-  revalidatePath(`/admin/acomodacoes/${accommodationId}`);
+  await prisma.accommodationPhoto.create({
+    data: { accommodationId, url, alt, sortOrder: (last._max.sortOrder ?? -1) + 1 },
+  });
+  revalidatePhotoPaths(accommodationId);
 }
 
 export async function deleteAccommodationPhoto(id: string, accommodationId: string) {
   await requireAuth();
   await prisma.accommodationPhoto.delete({ where: { id } });
+  revalidatePhotoPaths(accommodationId);
+}
+
+/**
+ * Salva a nova ordem das fotos. A primeira é a capa (cards, home e destaque da página).
+ * Fotos que não vierem na lista vão para o fim, na ordem em que estavam.
+ */
+export async function reorderAccommodationPhotos(accommodationId: string, orderedIds: string[]) {
+  await requireAuth();
+
+  const photos = await prisma.accommodationPhoto.findMany({
+    where: { accommodationId },
+    orderBy: { sortOrder: "asc" },
+    select: { id: true },
+  });
+  const existing = new Set(photos.map((p) => p.id));
+  const ordered = [
+    ...orderedIds.filter((id, i) => existing.has(id) && orderedIds.indexOf(id) === i),
+    ...photos.map((p) => p.id).filter((id) => !orderedIds.includes(id)),
+  ];
+
+  await prisma.$transaction(
+    ordered.map((id, index) =>
+      prisma.accommodationPhoto.update({ where: { id }, data: { sortOrder: index } }),
+    ),
+  );
+
+  revalidatePhotoPaths(accommodationId);
+}
+
+function revalidatePhotoPaths(accommodationId: string) {
   revalidatePath(`/admin/acomodacoes/${accommodationId}`);
+  revalidatePath("/admin/acomodacoes");
+  revalidatePath("/");
+  revalidatePath("/acomodacoes");
+  revalidatePath("/acomodacoes/[slug]", "page");
+  revalidatePath("/cidades/[slug]", "page");
 }
 
 export async function createAvailabilityBlock(formData: FormData) {

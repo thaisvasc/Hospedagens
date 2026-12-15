@@ -6,6 +6,7 @@ import {
   deleteAccommodation,
   addAccommodationPhoto,
   deleteAccommodationPhoto,
+  reorderAccommodationPhotos,
 } from "@/lib/admin-actions";
 import { AccommodationForm } from "@/components/admin/accommodation-form";
 import { PhotoManager } from "@/components/admin/photo-manager";
@@ -57,7 +58,8 @@ export default async function EditAccommodationPage({ params, searchParams }: Pr
         <section className="rounded-xl border border-stone-200 bg-white p-6">
           <h2 className="text-lg font-semibold">Fotos</h2>
           <p className="mt-1 text-sm text-stone-500">
-            Arraste imagens para a área abaixo ou clique para selecionar arquivos.
+            Envie as fotos e escolha a capa em &quot;Usar como capa&quot;. Use as setas para mudar a
+            ordem da galeria.
           </p>
           <div className="mt-4">
             <PhotoManager
@@ -65,6 +67,7 @@ export default async function EditAccommodationPage({ params, searchParams }: Pr
               photos={accommodation.photos}
               onAdd={addAccommodationPhoto}
               onDelete={deleteAccommodationPhoto}
+              onReorder={reorderAccommodationPhotos}
             />
           </div>
         </section>
