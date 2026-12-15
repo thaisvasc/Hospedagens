@@ -8,6 +8,7 @@ import { slugify } from "@/lib/utils";
 import {
   accommodationSchema,
   blockSchema,
+  priceRuleSchema,
   citySchema,
   reviewSchema,
   siteSettingsSchema,
@@ -276,6 +277,69 @@ export async function deleteAvailabilityBlock(id: string) {
   await requireAuth();
   await prisma.availabilityBlock.delete({ where: { id } });
   revalidatePath("/admin/calendario");
+}
+
+function parsePrice(value: FormDataEntryValue | null): number | null {
+  if (typeof value !== "string") return null;
+  // aceita "1.250,50", "1250,5" e "1250.50"
+  let v = value.replace(/[^\d,.]/g, "");
+  if (v.includes(",")) v = v.replace(/\./g, "").replace(",", ".");
+  const n = Number(v);
+  return Number.isFinite(n) && v !== "" ? n : null;
+}
+
+function revalidatePricePaths() {
+  revalidatePath("/admin/calendario");
+  revalidatePath("/acomodacoes/[slug]", "page");
+}
+
+export async function createPriceRule(
+  formData: FormData,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requireAuth();
+
+  const parsed = priceRuleSchema.safeParse({
+    accommodationId: formData.get("accommodationId"),
+    startDate: formData.get("startDate"),
+    // um dia só: o seletor pode devolver só o início
+    endDate: formData.get("endDate") || formData.get("startDate"),
+    price: parsePrice(formData.get("price")),
+    weekdays: formData.getAll("weekdays"),
+    label: (formData.get("label") as string | null)?.trim() || undefined,
+  });
+
+  if (!parsed.success) {
+    return { ok: false, error: "Preencha acomodação, período e um preço válido." };
+  }
+
+  const startDate = parseDateOnly(parsed.data.startDate);
+  const endDate = toExclusiveEnd(parseDateOnly(parsed.data.endDate));
+  if (endDate <= startDate) {
+    return { ok: false, error: "A data final deve ser igual ou depois da inicial." };
+  }
+
+  const weekdays = [...new Set(parsed.data.weekdays)].sort();
+
+  await prisma.priceRule.create({
+    data: {
+      accommodationId: parsed.data.accommodationId,
+      startDate,
+      endDate,
+      price: parsed.data.price,
+      // os 7 dias marcados é o mesmo que "todos os dias"
+      weekdays: weekdays.length === 7 ? [] : weekdays,
+      label: parsed.data.label,
+    },
+  });
+
+  revalidatePricePaths();
+  return { ok: true };
+}
+
+export async function deletePriceRule(id: string) {
+  await requireAuth();
+  await prisma.priceRule.delete({ where: { id } });
+  revalidatePricePaths();
 }
 
 export async function updateReservationStatus(id: string, status: ReservationStatus) {

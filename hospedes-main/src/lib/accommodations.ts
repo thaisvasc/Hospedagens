@@ -1,5 +1,6 @@
 import { prisma } from "./prisma";
 import { parseDateOnly, isDateRangeAvailable, toExclusiveEnd } from "./availability";
+import { toPriceRuleInput } from "./pricing";
 import type { ReservationStatus } from "@prisma/client";
 
 const BLOCKING_STATUSES: ReservationStatus[] = ["PENDENTE", "CONFIRMADA"];
@@ -74,4 +75,9 @@ export async function getAccommodationBySlug(slug: string) {
       photos: { orderBy: { sortOrder: "asc" } },
     },
   });
+}
+
+export async function getPriceRules(accommodationId: string) {
+  const rules = await prisma.priceRule.findMany({ where: { accommodationId } });
+  return rules.map(toPriceRuleInput);
 }

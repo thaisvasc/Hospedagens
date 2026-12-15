@@ -1,11 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
-import { format } from "date-fns";
 import { prisma } from "@/lib/prisma";
 import { reservationSchema } from "@/lib/validations";
-import { checkAvailability } from "@/lib/accommodations";
-import { notifyNewReservation } from "@/lib/notifications";
-import { parseDateOnly } from "@/lib/availability";
+import { checkAvailability, getPriceRules } from "@/lib/accommodations";
+import { getSiteSettings, notifyNewReservation } from "@/lib/notifications";
+import { formatDateOnly, parseDateOnly } from "@/lib/availability";
 import { createUniqueReservationCode } from "@/lib/reservations";
+import { groupNights, quoteStay } from "@/lib/pricing";
+import { formatCurrency } from "@/lib/utils";
+import {
+  buildWhatsAppLink,
+  resolveWhatsAppPhone,
+  whatsAppNewReservationMessage,
+} from "@/lib/whatsapp";
+
+/** 2026-12-24 → 24/12/2026 (sem depender do fuso do servidor) */
+function brDate(date: Date): string {
+  const [y, m, d] = formatDateOnly(date).split("-");
+  return `${d}/${m}/${y}`;
+}
 
 const rateLimit = new Map<string, number[]>();
 
@@ -40,6 +52,7 @@ export async function POST(request: NextRequest) {
 
     const accommodation = await prisma.accommodation.findUnique({
       where: { id: parsed.data.accommodationId, published: true },
+      include: { city: true },
     });
 
     if (!accommodation) {
@@ -70,6 +83,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Período indisponível" }, { status: 409 });
     }
 
+    const quote = quoteStay(
+      Number(accommodation.pricePerNight.toString()),
+      await getPriceRules(accommodation.id),
+      parsed.data.checkIn,
+      parsed.data.checkOut,
+    );
+
     const code = await createUniqueReservationCode();
 
     const reservation = await prisma.reservation.create({
@@ -83,23 +103,57 @@ export async function POST(request: NextRequest) {
         guestEmail: parsed.data.guestEmail,
         guestCount: parsed.data.guestCount,
         notes: parsed.data.notes,
+        totalPrice: quote.total,
         status: "SOLICITADA",
       },
-      include: { accommodation: true },
     });
 
+    const total = formatCurrency(quote.total);
+    const priceLines = groupNights(quote.nights).map(
+      (g) => `${g.count} ${g.count === 1 ? "noite" : "noites"} × ${formatCurrency(g.price)}`,
+    );
+
+    // O e-mail para a administração não pode impedir a reserva de ser concluída.
     await notifyNewReservation({
       code: reservation.code,
-      accommodationName: reservation.accommodation.name,
+      accommodationName: accommodation.name,
       guestName: reservation.guestName,
       guestEmail: reservation.guestEmail,
       guestPhone: reservation.guestPhone,
-      checkIn: format(reservation.checkIn, "dd/MM/yyyy"),
-      checkOut: format(reservation.checkOut, "dd/MM/yyyy"),
+      checkIn: brDate(reservation.checkIn),
+      checkOut: brDate(reservation.checkOut),
       guestCount: reservation.guestCount,
+      total,
+    }).catch((err) => console.error("[reservas] notificação falhou", err));
+
+    const settings = await getSiteSettings();
+    const message = whatsAppNewReservationMessage({
+      code: reservation.code,
+      accommodationName: accommodation.name,
+      city: accommodation.city.name,
+      checkIn: brDate(reservation.checkIn),
+      checkOut: brDate(reservation.checkOut),
+      nights: quote.nights.length,
+      guestCount: reservation.guestCount,
+      guestName: reservation.guestName,
+      guestPhone: reservation.guestPhone,
+      guestEmail: reservation.guestEmail,
+      notes: reservation.notes,
+      priceLines,
+      total,
+      statusUrl: `${request.nextUrl.origin}/reserva?codigo=${reservation.code}`,
     });
 
-    return NextResponse.json({ id: reservation.id, code: reservation.code }, { status: 201 });
+    return NextResponse.json(
+      {
+        id: reservation.id,
+        code: reservation.code,
+        nights: quote.nights.length,
+        total: quote.total,
+        whatsappUrl: buildWhatsAppLink(resolveWhatsAppPhone(settings.contactWhatsapp), message),
+      },
+      { status: 201 },
+    );
   } catch {
     return NextResponse.json({ error: "Erro interno" }, { status: 500 });
   }

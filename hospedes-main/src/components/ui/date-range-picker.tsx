@@ -22,6 +22,7 @@ type Props = {
   label?: string;
   required?: boolean;
   numberOfMonths?: number;
+  placeholder?: string;
   onChange?: (start: string, end: string) => void;
 };
 
@@ -39,6 +40,7 @@ export function DateRangePicker({
   label,
   required,
   numberOfMonths = 2,
+  placeholder = "Selecione check-in e check-out",
   onChange,
 }: Props) {
   const [open, setOpen] = useState(false);
@@ -56,7 +58,9 @@ export function DateRangePicker({
       const start = format(next.from, "yyyy-MM-dd");
       const end = format(next.to, "yyyy-MM-dd");
       onChange?.(start, end);
-      setOpen(false);
+      // O primeiro clique já vem como período de um dia (início = fim):
+      // mantém aberto para escolher o fim. Para um dia só, basta clicar fora.
+      if (start !== end) setOpen(false);
     }
   }
 
@@ -65,7 +69,7 @@ export function DateRangePicker({
       ? `${format(range.from, "dd MMM yyyy", { locale: ptBR })} — ${format(range.to, "dd MMM yyyy", { locale: ptBR })}`
       : range?.from
         ? `${format(range.from, "dd MMM yyyy", { locale: ptBR })} — selecione o fim`
-        : "Selecione check-in e check-out";
+        : placeholder;
 
   return (
     <div className="space-y-2">

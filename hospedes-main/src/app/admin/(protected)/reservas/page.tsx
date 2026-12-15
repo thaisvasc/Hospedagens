@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate } from "@/lib/utils";
 import { RESERVATION_STATUS_LABELS } from "@/lib/validations";
 import { updateReservationStatus } from "@/lib/admin-actions";
 import { Button } from "@/components/ui/button";
@@ -53,6 +53,12 @@ export default async function AdminReservationsPage({ searchParams }: Props) {
                 <p className="text-sm text-stone-600">{r.accommodation.name}</p>
                 <p className="mt-2 text-sm">
                   {formatDate(r.checkIn)} — {formatDate(r.checkOut)} · {r.guestCount} hóspedes
+                  {r.totalPrice && (
+                    <>
+                      {" "}
+                      · <strong>{formatCurrency(r.totalPrice.toString())}</strong>
+                    </>
+                  )}
                 </p>
                 <p className="text-sm text-stone-500">
                   {r.guestEmail} · {r.guestPhone}
