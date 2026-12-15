@@ -14,6 +14,7 @@ import {
 } from "@/lib/validations";
 import { parseDateOnly, toExclusiveEnd } from "@/lib/availability";
 import { cleanGuide, guideSchema } from "@/lib/guide";
+import { expandMapsUrl, isGoogleMapsUrl, parseCoordinates, type LatLng } from "@/lib/maps";
 import type { ReservationStatus } from "@prisma/client";
 
 async function requireAuth() {
@@ -41,6 +42,16 @@ function parseCityFormData(formData: FormData) {
     attractions: parseJsonArray(formData.get("attractions")),
     gallery: parseJsonArray(formData.get("gallery")),
   };
+}
+
+/** Localização: campos vazios viram null para que dê para apagar o que estava salvo. */
+function parseLocationFormData(formData: FormData) {
+  const text = (key: string) => formData.get(key)?.toString().trim() || null;
+  const mapsUrl = text("mapsUrl");
+  if (mapsUrl && !isGoogleMapsUrl(mapsUrl)) {
+    throw new Error("O link de localização precisa ser um link do Google Maps");
+  }
+  return { lat: text("lat"), lng: text("lng"), mapsUrl };
 }
 
 /** Lê o campo oculto "guide" (JSON) do formulário de cidade. */
@@ -125,8 +136,7 @@ export async function createAccommodation(formData: FormData) {
     description: formData.get("description"),
     amenities: parseJsonArray(formData.get("amenities")),
     rules: parseJsonArray(formData.get("rules")),
-    lat: formData.get("lat") || undefined,
-    lng: formData.get("lng") || undefined,
+    ...parseLocationFormData(formData),
     featured: formData.get("featured") === "on",
     published: formData.get("published") !== "off",
   };
@@ -159,8 +169,7 @@ export async function updateAccommodation(id: string, formData: FormData) {
     description: formData.get("description"),
     amenities: parseJsonArray(formData.get("amenities")),
     rules: parseJsonArray(formData.get("rules")),
-    lat: formData.get("lat") || undefined,
-    lng: formData.get("lng") || undefined,
+    ...parseLocationFormData(formData),
     featured: formData.get("featured") === "on",
     published: formData.get("published") === "on",
   };
@@ -346,4 +355,23 @@ export async function deleteCity(id: string) {
   await prisma.city.delete({ where: { id } });
   revalidateCityPaths();
   redirect("/admin/cidades");
+}
+
+/**
+ * Abre um link do Google Maps (inclusive os curtos, maps.app.goo.gl) e devolve
+ * as coordenadas do lugar. Só segue redirecionamentos para hosts do Google Maps.
+ */
+export async function resolveMapsLink(
+  link: string,
+): Promise<{ coords: LatLng | null; url: string }> {
+  await requireAuth();
+
+  const original = link.trim();
+  if (!isGoogleMapsUrl(original)) throw new Error("Cole um link do Google Maps");
+
+  const direct = parseCoordinates(original);
+  if (direct) return { coords: direct, url: original };
+
+  const url = await expandMapsUrl(original);
+  return { coords: parseCoordinates(url), url };
 }

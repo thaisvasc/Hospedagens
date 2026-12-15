@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -30,9 +30,22 @@ function ClickHandler({ onChange }: { onChange: (lat: number, lng: number) => vo
   return null;
 }
 
+/** Move o mapa quando o ponto muda por fora (link colado ou coordenadas digitadas). */
+function Recenter({ lat, lng }: { lat: number | null; lng: number | null }) {
+  const map = useMap();
+  useEffect(() => {
+    if (lat == null || lng == null) return;
+    const target = L.latLng(lat, lng);
+    if (!map.getBounds().pad(-0.2).contains(target)) {
+      map.setView(target, Math.max(map.getZoom(), 16));
+    }
+  }, [lat, lng, map]);
+  return null;
+}
+
 export function MapPickerInner({ lat, lng, onChange }: Props) {
   const center: [number, number] =
-    lat != null && lng != null ? [lat, lng] : [-22.85, -46.03];
+    lat != null && lng != null ? [lat, lng] : [-23.09, -47.22]; // Indaiatuba
 
   useEffect(() => {
     L.Marker.prototype.options.icon = defaultIcon;
@@ -42,7 +55,7 @@ export function MapPickerInner({ lat, lng, onChange }: Props) {
     <div className="overflow-hidden rounded-xl border border-stone-200">
       <MapContainer
         center={center}
-        zoom={lat != null && lng != null ? 14 : 8}
+        zoom={lat != null && lng != null ? 16 : 8}
         className="h-72 w-full"
         scrollWheelZoom
       >
@@ -51,10 +64,11 @@ export function MapPickerInner({ lat, lng, onChange }: Props) {
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <ClickHandler onChange={onChange} />
+        <Recenter lat={lat} lng={lng} />
         {lat != null && lng != null && <Marker position={[lat, lng]} />}
       </MapContainer>
       <p className="bg-stone-50 px-3 py-2 text-xs text-stone-500">
-        Clique no mapa para definir a localização aproximada
+        Clique no mapa para marcar ou corrigir o ponto exato
       </p>
     </div>
   );
