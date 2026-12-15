@@ -32,8 +32,9 @@ export const accommodationSchema = z.object({
   description: z.string().min(10),
   amenities: z.array(z.string()).default([]),
   rules: z.array(z.string()).default([]),
-  lat: z.coerce.number().optional(),
-  lng: z.coerce.number().optional(),
+  lat: z.coerce.number().min(-90).max(90).nullable(),
+  lng: z.coerce.number().min(-180).max(180).nullable(),
+  mapsUrl: z.string().trim().max(2000).nullable(),
   featured: z.boolean().default(false),
   published: z.boolean().default(true),
 });

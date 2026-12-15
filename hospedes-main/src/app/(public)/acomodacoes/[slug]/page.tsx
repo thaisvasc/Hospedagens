@@ -14,7 +14,8 @@ import { BookingSection } from "@/components/booking/booking-section";
 import { AccommodationPhotoGallery } from "@/components/accommodation/accommodation-photo-gallery";
 import { ShareButton } from "@/components/accommodation/share-button";
 import { Button } from "@/components/ui/button";
-import { Bed, Bath, Users, Home, MessageCircle } from "lucide-react";
+import { mapEmbedUrl, mapsDirectionsUrl, mapsOpenUrl, parsePlaceQuery } from "@/lib/maps";
+import { Bed, Bath, Users, Home, MessageCircle, MapPin, Navigation } from "lucide-react";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -45,6 +46,16 @@ export default async function AccommodationDetailPage({ params }: Props) {
   const baseUrl = process.env.AUTH_URL || "http://localhost:3000";
   const pageUrl = `${baseUrl}/acomodacoes/${accommodation.slug}`;
 
+  // Localização: coordenadas (ponto no mapa) e/ou link do Google Maps.
+  const coords =
+    accommodation.lat != null && accommodation.lng != null
+      ? { lat: accommodation.lat, lng: accommodation.lng }
+      : null;
+  const placeQuery = accommodation.mapsUrl ? parsePlaceQuery(accommodation.mapsUrl) : null;
+  const mapSrc = mapEmbedUrl(coords, placeQuery);
+  const openMapsHref = mapsOpenUrl(accommodation.mapsUrl, coords);
+  const directionsHref = mapsDirectionsUrl(coords, placeQuery);
+
   const whatsappHref = buildWhatsAppLink(
     resolveWhatsAppPhone(settings.contactWhatsapp),
     buildWhatsAppMessage({
@@ -72,14 +83,14 @@ export default async function AccommodationDetailPage({ params }: Props) {
       addressLocality: accommodation.city.name,
       addressCountry: "BR",
     },
-    ...(accommodation.lat &&
-      accommodation.lng && {
-        geo: {
-          "@type": "GeoCoordinates",
-          latitude: accommodation.lat,
-          longitude: accommodation.lng,
-        },
-      }),
+    ...(coords && {
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: coords.lat,
+        longitude: coords.lng,
+      },
+    }),
+    ...(openMapsHref && { hasMap: openMapsHref }),
     offers: {
       "@type": "Offer",
       price: accommodation.pricePerNight.toString(),
@@ -169,17 +180,38 @@ export default async function AccommodationDetailPage({ params }: Props) {
             </div>
           )}
 
-          {accommodation.lat && accommodation.lng && (
+          {(mapSrc || openMapsHref) && (
             <div className="mt-8">
               <h2 className="text-xl font-semibold">Localização</h2>
-              <div className="mt-3 aspect-video overflow-hidden rounded-xl">
-                <iframe
-                  title="Mapa"
-                  className="h-full w-full border-0"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  src={`https://maps.google.com/maps?q=${accommodation.lat},${accommodation.lng}&z=14&output=embed`}
-                />
+              <p className="mt-1 text-sm text-stone-500">{accommodation.city.name}</p>
+              {mapSrc && (
+                <div className="mt-3 aspect-video overflow-hidden rounded-xl border border-stone-200">
+                  <iframe
+                    title={`Mapa — ${accommodation.name}`}
+                    className="h-full w-full border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    src={mapSrc}
+                  />
+                </div>
+              )}
+              <div className="mt-3 flex flex-wrap gap-2">
+                {openMapsHref && (
+                  <Button asChild variant="outline" size="sm">
+                    <a href={openMapsHref} target="_blank" rel="noreferrer">
+                      <MapPin className="mr-2 h-4 w-4" />
+                      Abrir no Google Maps
+                    </a>
+                  </Button>
+                )}
+                {directionsHref && (
+                  <Button asChild variant="outline" size="sm">
+                    <a href={directionsHref} target="_blank" rel="noreferrer">
+                      <Navigation className="mr-2 h-4 w-4" />
+                      Como chegar
+                    </a>
+                  </Button>
+                )}
               </div>
             </div>
           )}

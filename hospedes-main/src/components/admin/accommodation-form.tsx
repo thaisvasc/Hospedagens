@@ -11,6 +11,7 @@ import { CurrencyInput } from "@/components/ui/currency-input";
 import { CreatableSelect, type SelectOption } from "@/components/ui/creatable-select";
 import { TagCombobox } from "@/components/ui/tag-combobox";
 import { MapPicker } from "@/components/admin/map-picker";
+import { parseCoordinates } from "@/lib/maps";
 import {
   DEFAULT_AMENITIES,
   DEFAULT_ACCOMMODATION_TYPES,
@@ -51,6 +52,7 @@ export function AccommodationForm({ cities, accommodation, action }: Props) {
   );
   const [lat, setLat] = useState<number | null>(accommodation?.lat ?? null);
   const [lng, setLng] = useState<number | null>(accommodation?.lng ?? null);
+  const [mapsUrl, setMapsUrl] = useState(accommodation?.mapsUrl ?? "");
 
   const defaultPrice = accommodation
     ? parseFloat(accommodation.pricePerNight.toString())
@@ -71,8 +73,13 @@ export function AccommodationForm({ cities, accommodation, action }: Props) {
     setError("");
     const formData = new FormData(e.currentTarget);
 
-    if (lat != null) formData.set("lat", lat.toString());
-    if (lng != null) formData.set("lng", lng.toString());
+    // Sem ponto marcado, aproveita as coordenadas do link do Google Maps (se houver).
+    const fromLink = lat == null || lng == null ? parseCoordinates(mapsUrl) : null;
+    const finalLat = fromLink?.lat ?? lat;
+    const finalLng = fromLink?.lng ?? lng;
+    formData.set("lat", finalLat != null ? finalLat.toString() : "");
+    formData.set("lng", finalLng != null ? finalLng.toString() : "");
+    formData.set("mapsUrl", mapsUrl.trim());
 
     startTransition(async () => {
       try {
@@ -255,8 +262,8 @@ export function AccommodationForm({ cities, accommodation, action }: Props) {
         <MapPicker
           lat={lat}
           lng={lng}
-          defaultLat={accommodation?.lat}
-          defaultLng={accommodation?.lng}
+          mapsUrl={mapsUrl}
+          onMapsUrlChange={setMapsUrl}
           onLatLngChange={(newLat, newLng) => {
             setLat(newLat);
             setLng(newLng);
