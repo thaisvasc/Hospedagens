@@ -16,13 +16,23 @@ import { ptBR } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { shortPrice } from "@/lib/pricing";
 
 type Props = {
   unavailableDates: string[];
+  /** Preço base por noite; mostrado em cada dia livre. */
+  basePrice?: number;
+  /** Preços especiais por data (yyyy-MM-dd). */
+  prices?: Record<string, number>;
   onRangeSelect?: (checkIn: string, checkOut: string) => void;
 };
 
-export function AvailabilityCalendar({ unavailableDates, onRangeSelect }: Props) {
+export function AvailabilityCalendar({
+  unavailableDates,
+  basePrice,
+  prices = {},
+  onRangeSelect,
+}: Props) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [checkIn, setCheckIn] = useState<Date | null>(null);
   const [checkOut, setCheckOut] = useState<Date | null>(null);
@@ -113,6 +123,10 @@ export function AvailabilityCalendar({ unavailableDates, onRangeSelect }: Props)
         {days.map((day) => {
           const disabled = isBefore(day, today) || isUnavailable(day);
           const selected = isInRange(day);
+          const key = format(day, "yyyy-MM-dd");
+          const special = prices[key];
+          const price = special ?? basePrice;
+          const showPrice = !disabled && price !== undefined;
 
           return (
             <button
@@ -120,19 +134,50 @@ export function AvailabilityCalendar({ unavailableDates, onRangeSelect }: Props)
               type="button"
               disabled={disabled}
               onClick={() => handleDayClick(day)}
+              title={
+                showPrice
+                  ? `${format(day, "dd/MM")}: R$ ${price.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} a noite`
+                  : undefined
+              }
               className={cn(
-                "aspect-square rounded-md text-sm transition",
+                "flex aspect-square flex-col items-center justify-center rounded-md text-sm leading-tight transition",
                 disabled && "cursor-not-allowed text-stone-300 line-through",
                 !disabled && "hover:bg-brand-50",
                 selected && "bg-brand-700 text-white hover:bg-brand-700",
                 isUnavailable(day) && "bg-stone-100",
               )}
             >
-              {format(day, "d")}
+              <span>{format(day, "d")}</span>
+              {showPrice && (
+                <span
+                  className={cn(
+                    "text-[10px] font-medium sm:text-[11px]",
+                    selected
+                      ? "text-brand-100"
+                      : special !== undefined
+                        ? "text-amber-700"
+                        : "text-stone-400",
+                  )}
+                >
+                  {shortPrice(price)}
+                </span>
+              )}
             </button>
           );
         })}
       </div>
+
+      {basePrice !== undefined && (
+        <p className="mt-3 text-xs text-stone-500">
+          Valores em R$ por noite.
+          {Object.keys(prices).length > 0 && (
+            <>
+              {" "}
+              <span className="font-medium text-amber-700">Em destaque</span>: preço especial da data.
+            </>
+          )}
+        </p>
+      )}
 
       {checkIn && (
         <p className="mt-4 text-sm text-stone-600">

@@ -8,10 +8,12 @@ import { ReservationForm } from "./reservation-form";
 type Props = {
   accommodationId: string;
   maxGuests: number;
+  basePrice: number;
 };
 
-export function BookingSection({ accommodationId, maxGuests }: Props) {
+export function BookingSection({ accommodationId, maxGuests, basePrice }: Props) {
   const [unavailableDates, setUnavailableDates] = useState<string[]>([]);
+  const [prices, setPrices] = useState<Record<string, number>>({});
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
 
@@ -23,7 +25,10 @@ export function BookingSection({ accommodationId, maxGuests }: Props) {
       `/api/disponibilidade?accommodationId=${accommodationId}&from=${from}&to=${to}`,
     )
       .then((res) => res.json())
-      .then((data) => setUnavailableDates(data.unavailableDates || []))
+      .then((data) => {
+        setUnavailableDates(data.unavailableDates || []);
+        setPrices(data.prices || {});
+      })
       .catch(() => setUnavailableDates([]));
   }, [accommodationId]);
 
@@ -31,6 +36,8 @@ export function BookingSection({ accommodationId, maxGuests }: Props) {
     <div className="grid gap-8 lg:grid-cols-2">
       <AvailabilityCalendar
         unavailableDates={unavailableDates}
+        basePrice={basePrice}
+        prices={prices}
         onRangeSelect={(inDate, outDate) => {
           setCheckIn(inDate);
           setCheckOut(outDate);
@@ -39,6 +46,8 @@ export function BookingSection({ accommodationId, maxGuests }: Props) {
       <ReservationForm
         accommodationId={accommodationId}
         maxGuests={maxGuests}
+        basePrice={basePrice}
+        prices={prices}
         checkIn={checkIn}
         checkOut={checkOut}
       />

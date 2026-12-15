@@ -55,6 +55,7 @@ export async function notifyNewReservation(data: {
   checkIn: string;
   checkOut: string;
   guestCount: number;
+  total?: string;
 }) {
   const settings = await getSiteSettings();
   const subject = `Nova solicitação de reserva — ${data.accommodationName}`;
@@ -68,6 +69,7 @@ export async function notifyNewReservation(data: {
     <p><strong>Check-in:</strong> ${data.checkIn}</p>
     <p><strong>Check-out:</strong> ${data.checkOut}</p>
     <p><strong>Hóspedes:</strong> ${data.guestCount}</p>
+    ${data.total ? `<p><strong>Total:</strong> ${data.total}</p>` : ""}
   `;
 
   await sendNotificationEmail(subject, html);

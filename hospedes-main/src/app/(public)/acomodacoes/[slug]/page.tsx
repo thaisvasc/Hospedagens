@@ -236,6 +236,7 @@ export default async function AccommodationDetailPage({ params }: Props) {
           <BookingSection
             accommodationId={accommodation.id}
             maxGuests={accommodation.maxGuests}
+            basePrice={Number(accommodation.pricePerNight.toString())}
           />
         </div>
       </section>

@@ -64,6 +64,7 @@ model Accommodation {
   city          City                @relation(fields: [cityId], references: [id], onDelete: Cascade)
   photos        AccommodationPhoto[]
   blocks        AvailabilityBlock[]
+  priceRules    PriceRule[]
   reservations  Reservation[]
 
   @@index([cityId])
@@ -98,6 +99,25 @@ model AvailabilityBlock {
   @@index([startDate, endDate])
 }
 
+/// Preço especial por noite num período. endDate é exclusivo (como nos bloqueios).
+/// weekdays vazio = todos os dias; senão só os dias da semana listados (0 = domingo).
+/// Se várias regras valem para a mesma noite, vence a de período mais curto (empate: a mais recente).
+model PriceRule {
+  id              String        @id @default(cuid())
+  accommodationId String
+  startDate       DateTime      @db.Date
+  endDate         DateTime      @db.Date
+  price           Decimal       @db.Decimal(10, 2)
+  weekdays        Int[]         @default([])
+  label           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  accommodation   Accommodation @relation(fields: [accommodationId], references: [id], onDelete: Cascade)
+
+  @@index([accommodationId])
+  @@index([startDate, endDate])
+}
+
 model Reservation {
   id              String            @id @default(cuid())
   code            String            @unique
@@ -110,6 +130,7 @@ model Reservation {
   guestCount      Int
   status          ReservationStatus @default(SOLICITADA)
   notes           String?
+  totalPrice      Decimal?          @db.Decimal(10, 2)
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
   accommodation   Accommodation     @relation(fields: [accommodationId], references: [id], onDelete: Cascade)

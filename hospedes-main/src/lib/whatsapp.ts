@@ -146,26 +146,56 @@ export function whatsAppReservationStatusMessage(code: string): string {
   ].join("\n");
 }
 
-export function whatsAppNewReservationMessage(params: {
+export type ReservationMessageData = {
   code: string;
   accommodationName: string;
-  checkIn: string;
-  checkOut: string;
+  city?: string;
+  checkIn: string; // dd/MM/yyyy
+  checkOut: string; // dd/MM/yyyy
+  nights: number;
   guestCount: number;
-}): string {
-  return [
-    "Olá!",
+  guestName: string;
+  guestPhone: string;
+  guestEmail: string;
+  notes?: string | null;
+  /** Linhas do detalhamento, ex.: "3 noites × R$ 200,00" */
+  priceLines?: string[];
+  total?: string; // já formatado, ex.: "R$ 600,00"
+  statusUrl?: string;
+};
+
+/** Mensagem que o próprio hóspede envia pelo WhatsApp ao concluir a solicitação. */
+export function whatsAppNewReservationMessage(data: ReservationMessageData): string {
+  const lines = [
+    "Olá! Acabei de fazer uma *solicitação de reserva* pelo site:",
     "",
-    "Acabei de enviar uma *solicitação de reserva* pelo site:",
+    `Código: ${wa.bold(data.code)}`,
+    `Acomodação: ${wa.bold(data.accommodationName)}${data.city ? ` (${data.city})` : ""}`,
+    `Check-in: ${data.checkIn}`,
+    `Check-out: ${data.checkOut}`,
+    `Noites: ${data.nights}`,
+    `Hóspedes: ${data.guestCount}`,
+  ];
+
+  if (data.total) {
+    lines.push("");
+    if (data.priceLines && data.priceLines.length > 0) lines.push(...data.priceLines);
+    lines.push(`Total: ${wa.bold(data.total)}`);
+  }
+
+  lines.push(
     "",
-    `Código: ${wa.bold(params.code)}`,
-    `Acomodação: ${params.accommodationName}`,
-    `Check-in: ${params.checkIn}`,
-    `Check-out: ${params.checkOut}`,
-    `Hóspedes: ${params.guestCount}`,
-    "",
-    "Aguardo retorno. Obrigado!",
-  ].join("\n");
+    wa.bold("Meus dados"),
+    `Nome: ${data.guestName}`,
+    `Telefone: ${data.guestPhone}`,
+    `E-mail: ${data.guestEmail}`,
+  );
+
+  if (data.notes?.trim()) lines.push(`Observações: ${data.notes.trim()}`);
+  if (data.statusUrl) lines.push("", `Acompanhar: ${data.statusUrl}`);
+
+  lines.push("", "Aguardo a confirmação. Obrigado!");
+  return lines.join("\n");
 }
 
 export function whatsAppAdminNewReservationMessage(params: {
